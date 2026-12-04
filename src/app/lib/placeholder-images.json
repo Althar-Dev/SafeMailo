@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "safemailo_dashboard",
+      "description": "SafeMailo dashboard interface preview",
+      "imageUrl": "https://picsum.photos/seed/safemailo_dashboard/1200/900",
+      "imageHint": "dashboard interface"
+    },
+    {
+      "id": "safemailo_hero",
+      "description": "SafeMailo hero background",
+      "imageUrl": "https://picsum.photos/seed/safemailo_v2/1000/600",
+      "imageHint": "email dashboard"
+    }
+  ]
+}

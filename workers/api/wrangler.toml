@@ -1,0 +1,15 @@
+name = "safemailo-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "safemailo"
+ALLOWED_ORIGINS = "http://localhost:9002,http://127.0.0.1:9002,http://[::1]:9002,https://*.vercel.app"
+MAIL_MX_HOST = "mx.safemailo.com"
+MAIL_SPF_INCLUDE = "include:_spf.safemailo.com"
+MAIL_DKIM_SELECTOR = "safemailo"
+MAIL_DKIM_TARGET = "dkim.safemailo.com"
+MAIL_SMTP_HOST = "smtp.safemailo.com"
+
+# Secret bindings (set via `wrangler secret put DATABASE_URL` or `.dev.vars` locally):
+# DATABASE_URL

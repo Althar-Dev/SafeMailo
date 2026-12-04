@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and settings stored in Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "dev"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+            "signature": { "type": "string" }
+          }
+        }
+      },
+      "required": ["email"]
+    },
+    "Domain": {
+      "title": "Custom Domain",
+      "description": "External domain configured for email sending/receiving (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "verificationToken": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "failed"] },
+        "isVerified": { "type": "boolean" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId"]
+    },
+    "Mailbox": {
+      "title": "Mailbox / Sender Identity",
+      "description": "Email address identity under a verified custom domain (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "domainId": { "type": "string", "format": "uuid" },
+        "address": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "domainId", "address"]
+    },
+    "Thread": {
+      "title": "Conversation Thread",
+      "description": "Groups related email messages via RFC 5322 headers (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "subject": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "participantEmails": { "type": "array", "items": { "type": "string" } },
+        "isRead": { "type": "boolean" }
+      }
+    },
+    "Email": {
+      "title": "Email Message",
+      "description": "A single inbound, outbound, or draft email message (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "mailboxId": { "type": "string", "format": "uuid" },
+        "threadId": { "type": "string", "format": "uuid" },
+        "messageId": { "type": "string" },
+        "inReplyTo": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string" } },
+        "from": { "type": "string" },
+        "to": { "type": "array", "items": { "type": "string" } },
+        "cc": { "type": "array", "items": { "type": "string" } },
+        "bcc": { "type": "array", "items": { "type": "string" } },
+        "subject": { "type": "string" },
+        "htmlBody": { "type": "string" },
+        "textBody": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "queued", "sent", "delivered", "failed", "received"] },
+        "folder": { "type": "string", "enum": ["inbox", "sent", "drafts", "spam", "trash", "archive"] },
+        "isRead": { "type": "boolean" },
+        "isStarred": { "type": "boolean" },
+        "isImportant": { "type": "boolean" },
+        "labels": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "from", "to", "subject"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Address book entry (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "groups": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["ownerId", "email"]
+    },
+    "APIKey": {
+      "title": "API Key",
+      "description": "Hashed credentials for developer REST API access (PostgreSQL Neon).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "keyPrefix": { "type": "string" },
+        "keyHash": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastUsedAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "keyHash"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "google"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Primary Cloud Firestore collection. Stores only user profiles, roles, and preferences."
+    }
+  },
+  "postgresNeon": {
+    "tables": {
+      "domains": { "schema": "Domain", "description": "Custom domains and DNS verification state." },
+      "mailboxes": { "schema": "Mailbox", "description": "User email identities per verified domain." },
+      "threads": { "schema": "Thread", "description": "Email conversation threads." },
+      "emails": { "schema": "Email", "description": "Inbound, outbound, and draft emails." },
+      "contacts": { "schema": "Contact", "description": "User contacts and groups." },
+      "api_keys": { "schema": "APIKey", "description": "Hashed REST API keys and permissions." }
+    }
+  }
+}
